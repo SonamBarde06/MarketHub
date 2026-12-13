@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketHub | Multi-Vendor Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<header class="navbar">
+    <h2>MarketHub</h2>
+
+    <input type="text" id="searchInput"
+           placeholder="Search products...">
+
+    <nav>
+        <a href="#" data-roles="ALL"
+           onclick="showPage('home'); return false;">Home</a>
+
+        <a href="#" data-roles="ALL"
+           onclick="showPage('products'); return false;">Products</a>
+
+        <a href="#" data-roles="CUSTOMER"
+           onclick="showPage('cart'); return false;">Cart</a>
+
+        <a href="#" data-roles="CUSTOMER"
+           onclick="showPage('orders'); return false;">My Orders</a>
+
+        <a href="#" data-roles="CUSTOMER"
+           onclick="showPage('refunds'); return false;">Refunds</a>
+
+        <a href="#" data-roles="GUEST"
+           onclick="showPage('login'); return false;">Login</a>
+
+        <a href="#" data-roles="GUEST"
+           onclick="showPage('register'); return false;">Register</a>
+
+        <a href="#" data-roles="VENDOR"
+           onclick="showPage('vendor'); return false;">Vendor Dashboard</a>
+
+        <a href="#" data-roles="ADMIN"
+           onclick="showPage('admin'); return false;">Admin Dashboard</a>
+
+        <button type="button" id="logoutButton"
+                data-roles="CUSTOMER,VENDOR,ADMIN"
+                onclick="logout()">Logout</button>
+    </nav>
+</header>
+
+
+<main>
+
+    <section id="home" class="page">
+        <h1>Welcome to MarketHub</h1>
+        <p>One Marketplace. Multiple Sellers. Endless Choices.</p>
+        <button onclick="showPage('products')">Shop Now</button>
+    </section>
+
+    <section id="products" class="page" hidden>
+        <h2>Explore Products</h2>
+        <div id="productList"></div>
+    </section>
+
+    <section id="details" class="page" hidden>
+        <h2>Product Details</h2>
+        <div id="productDetails"></div>
+    </section>
+
+   
+<section id="login" class="page" hidden>
+    <h2>Login to MarketHub</h2>
+
+    <form id="loginForm">
+
+        <label for="loginRole">Login As</label>
+        <select id="loginRole" required>
+            <option value="CUSTOMER">Customer</option>
+            <option value="VENDOR">Vendor</option>
+            <option value="ADMIN">Admin</option>
+        </select>
+
+        <input
+            type="email"
+            id="loginEmail"
+            placeholder="Email Address"
+            required
+        >
+
+        <input
+            type="password"
+            id="loginPassword"
+            placeholder="Password"
+            required
+        >
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p id="loginMessage"></p>
+
+    <p>
+        New customer?
+        <a href="#" onclick="showPage('register'); return false;">
+            Create an Account
+        </a>
+    </p>
+
+    <div class="demo-credentials">
+        <h3>Demo Credentials</h3>
+
+        <p><strong>Customer:</strong> sonam@gmail.com / demo123</p>
+        <p><strong>Vendor:</strong> rahul.vendor@gmail.com / vendor123</p>
+        <p><strong>Admin:</strong> admin@markethub.com / admin123</p>
+    </div>
+</section>
+
+
+    
+<section id="register" class="page" hidden>
+    <h2>Create Customer Account</h2>
+
+    <form id="registerForm">
+
+        <input
+            type="text"
+            id="customerName"
+            placeholder="Full Name"
+            required
+        >
+
+        <input
+            type="email"
+            id="customerEmail"
+            placeholder="Email Address"
+            required
+        >
+
+        <input
+            type="password"
+            id="customerPassword"
+            placeholder="Password"
+            minlength="6"
+            required
+        >
+
+        <input
+            type="tel"
+            id="customerPhone"
+            placeholder="Phone Number"
+            required
+        >
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <p id="registerMessage"></p>
+
+    <p>
+        Already registered?
+        <a href="#" onclick="showPage('login'); return false;">
+            Login Here
+        </a>
+    </p>
+</section>
+
+
+    <section id="cart" class="page" hidden>
+        <h2>Shopping Cart</h2>
+        <div id="cartItems"></div>
+        <p id="cartTotal"></p>
+        <button onclick="showPage('checkout')">Proceed to Checkout</button>
+    </section>
+
+    <section id="checkout" class="page" hidden>
+        <h2>Checkout</h2>
+        <input id="shippingAddress" placeholder="Shipping Address">
+        <button onclick="placeOrder()">Place Order</button>
+    </section>
+
+    <section id="orders" class="page" hidden>
+        <h2>My Orders</h2>
+        <div id="orderList"></div>
+    </section>
+
+    <section id="reviews" class="page" hidden>
+        <h2>Product Reviews</h2>
+        <div id="reviewList"></div>
+    </section>
+
+    <section id="refunds" class="page" hidden>
+        <h2>Request Refund</h2>
+        <input id="refundOrderId" placeholder="Order ID">
+        <input id="refundReason" placeholder="Reason">
+        <button onclick="requestRefund()">Submit Refund</button>
+    </section>
+
+   
+<section id="vendor" class="page" hidden>
+    <h2>Vendor Dashboard</h2>
+    <p>Manage your products and orders from one place.</p>
+
+    <div class="vendor-dashboard">
+
+        <div class="vendor-menu">
+            <button onclick="showVendorSection('vendorProducts')">
+                My Products
+            </button>
+
+            <button onclick="showVendorSection('addProduct')">
+                Add Product
+            </button>
+
+            <button onclick="showVendorSection('vendorOrders')">
+                My Orders
+            </button>
+        </div>
+
+        <!-- My Products -->
+        <div id="vendorProducts" class="vendor-section">
+            <h3>My Products</h3>
+            <div id="vendorProductList"></div>
+        </div>
+
+        <!-- Add Product -->
+        <div id="addProduct" class="vendor-section" hidden>
+            <h3>Add New Product</h3>
+
+            <form id="addProductForm">
+                <input type="text" id="vendorProductName"
+                       placeholder="Product Name" required>
+
+                <textarea id="vendorProductDescription"
+                          placeholder="Product Description" required></textarea>
+
+                <input type="number" id="vendorProductPrice"
+                       placeholder="Price" min="0.01" step="0.01" required>
+
+                <input type="number" id="vendorProductStock"
+                       placeholder="Stock Quantity" min="0" required>
+
+                <input type="number" id="vendorCategoryId"
+                       placeholder="Category ID" min="1" required>
+
+                <button type="submit">Add Product</button>
+            </form>
+        </div>
+
+        <!-- Vendor Orders -->
+        
+<div id="vendorProducts" class="vendor-section">
+    <h3>My Products</h3>
+    <div id="vendorProductList">
+        Loading your products...
+    </div>
+</div>
+
+
+    </div>
+</section>
+
+    
+<section id="admin" class="page" hidden>
+    <h2>Admin Dashboard</h2>
+    <p>Manage and monitor the MarketHub marketplace.</p>
+
+    <div class="admin-dashboard">
+
+        <div class="admin-menu">
+            <button onclick="showAdminSection('adminProducts')">
+                All Products
+            </button>
+
+            <button onclick="showAdminSection('adminVendors')">
+                Manage Vendors
+            </button>
+
+            <button onclick="showAdminSection('adminCustomers')">
+                Customers
+            </button>
+
+            <button onclick="showAdminSection('adminOrders')">
+                Orders
+            </button>
+
+            <button onclick="showAdminSection('adminPayments')">
+                Payments
+            </button>
+
+            <button onclick="showAdminSection('adminRefunds')">
+                Refunds
+            </button>
+        </div>
+
+        <!-- All Products -->
+        <div id="adminProducts" class="admin-section">
+            <h3>All Products</h3>
+            <div id="adminProductList"></div>
+        </div>
+
+        <!-- Manage Vendors -->
+        <div id="adminVendors" class="admin-section" hidden>
+            <h3>Manage Vendors</h3>
+            <div id="adminVendorList"></div>
+        </div>
+
+        <!-- Customers -->
+        <div id="adminCustomers" class="admin-section" hidden>
+            <h3>Customers</h3>
+            <div id="adminCustomerList"></div>
+        </div>
+
+        <!-- Orders -->
+        <div id="adminOrders" class="admin-section" hidden>
+            <h3>Marketplace Orders</h3>
+            <div id="adminOrderList"></div>
+        </div>
+
+        <!-- Payments -->
+        <div id="adminPayments" class="admin-section" hidden>
+            <h3>Payments</h3>
+            <div id="adminPaymentList"></div>
+        </div>
+
+        <!-- Refunds -->
+        <div id="adminRefunds" class="admin-section" hidden>
+            <h3>Refund Requests</h3>
+            <div id="adminRefundList"></div>
+        </div>
+
+    </div>
+</section>
+
+
+</main>
+
+<footer>
+    <p>© 2026 MarketHub | Multi-Vendor Marketplace</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
